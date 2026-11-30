@@ -3,6 +3,16 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 const FAVORITES_KEY = '@bsm447_g211210581_favorites';
 const SEARCH_HISTORY_KEY = '@bsm447_g211210581_search_history';
 
+export function formatSavedDate(date = new Date()) {
+  const pad = (n) => String(n).padStart(2, '0');
+  const day = pad(date.getDate());
+  const month = pad(date.getMonth() + 1);
+  const year = date.getFullYear();
+  const hours = pad(date.getHours());
+  const minutes = pad(date.getMinutes());
+  return `${day}.${month}.${year} ${hours}:${minutes}`;
+}
+
 export async function getFavorites() {
   try {
     const raw = await AsyncStorage.getItem(FAVORITES_KEY);
@@ -24,9 +34,15 @@ export async function saveFavorites(list) {
 export async function toggleFavorite(meal) {
   const current = await getFavorites();
   const exists = current.some((item) => item.idMeal === meal.idMeal);
+  const mealWithDate = exists
+    ? meal
+    : {
+        ...meal,
+        savedAt: meal.savedAt || formatSavedDate(new Date()),
+      };
   const updated = exists
     ? current.filter((item) => item.idMeal !== meal.idMeal)
-    : [meal, ...current];
+    : [mealWithDate, ...current];
   await saveFavorites(updated);
   return { updated, isSaved: !exists };
 }

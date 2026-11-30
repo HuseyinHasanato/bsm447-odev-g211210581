@@ -25,6 +25,16 @@ function extractIngredients(meal) {
   return items;
 }
 
+function formatSavedDate(date = new Date()) {
+  const pad = (n) => String(n).padStart(2, '0');
+  const day = pad(date.getDate());
+  const month = pad(date.getMonth() + 1);
+  const year = date.getFullYear();
+  const hours = pad(date.getHours());
+  const minutes = pad(date.getMinutes());
+  return `${day}.${month}.${year} ${hours}:${minutes}`;
+}
+
 export default function DetayScreen({ route }) {
   const { idMeal, mealSummary } = route.params || {};
   const targetId = idMeal || mealSummary?.idMeal;
@@ -80,6 +90,7 @@ export default function DetayScreen({ route }) {
       idMeal: String(detail?.idMeal || targetId),
       strMeal: detail?.strMeal || mealSummary?.strMeal || 'Tarif',
       strMealThumb: detail?.strMealThumb || mealSummary?.strMealThumb || '',
+      savedAt: formatSavedDate(new Date()),
     };
     const result = await toggleFavorite(payload);
     setIsSaved(result.isSaved);
@@ -146,7 +157,7 @@ export default function DetayScreen({ route }) {
       {ingredients.length > 0 ? (
         ingredients.map((line, index) => (
           <Text key={`${line}-${index}`} style={styles.ingredientItem}>
-            • {line}
+            - {line}
           </Text>
         ))
       ) : (
